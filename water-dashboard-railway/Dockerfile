@@ -1,12 +1,11 @@
 FROM php:8.2-apache
 
-# Comment out compiled-in MPM LoadModule directives so a2dismod can fully disable them
-RUN sed -i 's/^LoadModule mpm_prefork_module/# LoadModule mpm_prefork_module/' /etc/apache2/mods-available/mpm_prefork.load && \
-    sed -i 's/^LoadModule mpm_worker_module/# LoadModule mpm_worker_module/' /etc/apache2/mods-available/mpm_worker.load
+# Comment out threaded MPM LoadModule directives, keep mpm_prefork (non-threaded)
+RUN sed -i 's/^LoadModule mpm_worker_module/# LoadModule mpm_worker_module/' /etc/apache2/mods-available/mpm_worker.load && \
+    sed -i 's/^LoadModule mpm_event_module/# LoadModule mpm_event_module/' /etc/apache2/mods-available/mpm_event.load
 
-# Disable conflicting MPMs, keep only mpm_event
-RUN a2dismod mpm_prefork mpm_worker 2>/dev/null || true \
-    && a2enmod mpm_event 2>/dev/null || true
+# Disable conflicting MPMs, keep only mpm_prefork
+RUN a2dismod mpm_worker mpm_event 2>/dev/null || true
 
 # Enable Apache mod_rewrite
 RUN a2enmod rewrite
