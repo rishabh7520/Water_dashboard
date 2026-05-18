@@ -1,5 +1,9 @@
 FROM php:8.2-apache
 
+# Disable conflicting MPMs, keep only mpm_event
+RUN a2dismod mpm_prefork mpm_worker 2>/dev/null || true \
+    && a2enmod mpm_event 2>/dev/null || true
+
 # Enable Apache mod_rewrite
 RUN a2enmod rewrite
 
